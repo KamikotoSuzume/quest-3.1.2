@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+<head>
+    <title>Spring Security Example</title>
+</head>
+<body>
+<h1>Администратор, добро пожаловать!</h1>
+
+<a th:href="@{/admin/home}">
+    <button>На главную</button>
+</a>
+
+<a th:href="@{/user}">
+    <button>Посмотреть свои данные</button>
+</a>
+
+<a th:href="@{/login}">
+    <button>Выйти</button>
+</a>
+
+<a th:href="@{/logout}">
+    <button>Выйти из профиля</button>
+</a>
+
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавление пользователя</title>
+</head>
+
+<body>
+<h2>Добавить пользователя</h2>
+
+<form th:action="@{/admin/users-add}" method="post">
+
+
+    <label>Имя:</label>
+    <input type="text" name="name">
+
+    <br><br>
+
+    <label>Возраст:</label>
+    <input type="number" name="age">
+
+    <br><br>
+
+    <button type="submit">Добавить</button>
+
+    <a th:href="@{/admin/users}">
+        <button type="button">Отмена</button>
+    </a>
+
+    <a th:href="@{/logout}">
+        <button>Выйти из профиля</button>
+    </a>
+
+</form>
+<img src="https://images.meme-arsenal.com/97ffcce5786ca466c5d75cfebceb971e.jpg" alt="списочек имеет">
+</body>
+</html>

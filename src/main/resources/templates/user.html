@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Spring Security Example</title>
+    <meta charset="UTF-8">
+    <title>Страница пользователя</title>
 </head>
 <body>
-<h1>User, welcome spring boot security page!</h1>
 
+<h1>Пользователь, добро пожаловать!</h1>
+
+<label>Имя:</label>
+<p th:text="${user.name}"></p>
+
+<label>Возраст:</label>
+<p th:text="${user.age}"></p>
+
+
+<a th:href="@{/logout}">
+    <button>Выйти из профиля</button>
+</a>
 
 </body>
 </html>

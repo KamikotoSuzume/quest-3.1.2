@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список пользователей</title>
+</head>
+<body>
+
+<h1>Список пользователей</h1>
+
+<a th:href="@{/admin/users/new}">
+    <button type="button">Добавить пользователя</button>
+</a>
+
+<table>
+    <thead>
+    <tr>
+        <th>Имя</th>
+        <th>Возраст</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="user : ${users}">
+        <td th:text="${user.name}"></td>
+        <td th:text="${user.age}"></td>
+        <td>
+            <form th:action="@{/admin/users/delete}" method="post">
+                <input type="hidden" name="id" th:value="${user.id}">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+        <td>
+            <a th:href="@{/admin/users/update(id=${user.id})}">
+                <button type="button">Изменить пользователя</button>
+            </a>
+        </td>
+    </tr>
+    </tbody>
+
+</table>
+
+<a th:href="@{/admin/home}">
+    <button type="button">На главную</button>
+</a>
+
+<a th:href="@{/logout}">
+    <button>Выйти из профиля</button>
+</a>
+
+<img src="https://images.meme-arsenal.com/0b761291e4bf7e602821b465e2fb1b07.jpg" alt="ауф">
+
+</body>
+</html>
