@@ -18,9 +18,9 @@
     <button>Выйти</button>
 </a>
 
-<a th:href="@{/logout}">
-    <button>Выйти из профиля</button>
-</a>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Выйти из профиля</button>
+</form>
 
 
 </body>

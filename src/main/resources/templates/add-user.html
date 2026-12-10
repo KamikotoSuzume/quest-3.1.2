@@ -13,11 +13,25 @@
 
     <label>Имя:</label>
     <input type="text" name="name">
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
 
     <br><br>
 
     <label>Возраст:</label>
     <input type="number" name="age">
+
+    <br><br>
+
+    </label>Пароль:</label>
+    <input type="password" name="password" placeholder="пароль" required>
+
+    <br><br>
+
+    <label for="role">Роль:</label>
+    <select id="role" name="role" required>
+        <option value="user">USER</option>
+        <option value="admin">ADMIN</option>
+    </select>
 
     <br><br>
 
@@ -27,9 +41,10 @@
         <button type="button">Отмена</button>
     </a>
 
-    <a th:href="@{/logout}">
-        <button>Выйти из профиля</button>
-    </a>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Выйти из профиля</button>
+    </form>
 
 </form>
 <img src="https://images.meme-arsenal.com/97ffcce5786ca466c5d75cfebceb971e.jpg" alt="списочек имеет">

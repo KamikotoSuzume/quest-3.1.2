@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.kata.spring.boot_security.demo.dao.UserDao;
 import ru.kata.spring.boot_security.demo.models.User;
-import ru.kata.spring.boot_security.demo.repositories.RoleRepository;
 
 import java.util.*;
 
@@ -14,12 +13,13 @@ import java.util.*;
 public class UserServiceImpl implements UserService {
 
     private UserDao userDao;
-    private RoleRepository roleRepository;
+    private RoleService roleService;
 
     @Autowired
-    public UserServiceImpl(UserDao userDao, RoleRepository roleRepository) {
+    public UserServiceImpl(UserDao userDao, RoleService roleService) {
         this.userDao = userDao;
-        this.roleRepository = roleRepository;
+        ;
+        this.roleService = roleService;
     }
 
 
@@ -39,8 +39,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUser(long id, String name, int age) {
-        userDao.updateUser(id, name, age);
+    public void updateUser(long id, String name, int age, String password, String role) {
+        userDao.updateUser(id, name, age, password, roleService.setRoles(role));
 
     }
 
@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findByName(String name) {
-       return userDao.getUserByName(name);
+        return userDao.getUserByName(name);
     }
 
     @Override

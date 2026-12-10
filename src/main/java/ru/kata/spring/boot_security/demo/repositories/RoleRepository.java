@@ -6,6 +6,6 @@ import ru.kata.spring.boot_security.demo.models.Role;
 import java.util.Optional;
 
 public interface RoleRepository extends JpaRepository<Role, Long> {
-//        Тут мы можем искать роль которая хранится в таблице Role в Базе данных
+    //        Тут мы можем искать роль которая хранится в таблице Role в Базе данных
     Optional<Role> findByName(String name);
 }

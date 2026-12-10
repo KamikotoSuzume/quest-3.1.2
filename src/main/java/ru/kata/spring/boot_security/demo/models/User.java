@@ -5,7 +5,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -17,14 +16,16 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(name = "name")
+    @Column(name = "name", unique = true)
     private String name;
 
     @Column(name = "age")
     private int age;
 
+    @Column(name = "password")
     private String password;
 
+    @Column(name = "roles")
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "roles_of_user",
             joinColumns = {@JoinColumn(name = "user_id")},

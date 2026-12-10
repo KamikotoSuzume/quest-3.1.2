@@ -13,11 +13,31 @@
 
     <label>Имя:</label>
     <input type="text" name="name" th:value="${user.name}">
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
 
     <br><br>
 
     <label>Возраст:</label>
     <input type="number" name="age" th:value="${user.age}">
+
+    <br><br>
+
+    <label>Новый пароль:</label>
+    <input type="password" name="password" placeholder="Введите новый пароль">
+    <br><br>
+
+    <label>Роль:</label>
+    <select name="role">
+        <option value="admin"
+                th:selected="${user.roles.?[name == 'ROLE_ADMIN'].size() > 0}">
+            admin
+        </option>
+
+        <option value="user"
+                th:selected="${user.roles.?[name == 'ROLE_USER'].size() > 0}">
+            user
+        </option>
+    </select>
 
     <br><br>
 
@@ -27,11 +47,12 @@
         <button type="button">Отмена</button>
     </a>
 
-    <a th:href="@{/logout}">
-        <button>Выйти из профиля</button>
-    </a>
 
 </form>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Выйти из профиля</button>
+    </form>
 <img src="https://images.meme-arsenal.com/c9f46d78304a31095e21a3cfa1919d9f.jpg" alt="как же я устал вот эту часть делать">
 </body>
 </html>

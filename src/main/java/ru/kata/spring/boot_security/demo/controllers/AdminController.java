@@ -3,6 +3,7 @@ package ru.kata.spring.boot_security.demo.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.kata.spring.boot_security.demo.models.User;
+import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.List;
@@ -19,14 +21,18 @@ import java.util.List;
 public class AdminController {
 
     private final UserService userService;
+    private PasswordEncoder passwordEncoder;
+    private RoleService roleService;
 
     @Autowired
-    public AdminController(UserService userService) {
+    public AdminController(UserService userService, PasswordEncoder passwordEncoder, RoleService roleService) {
         this.userService = userService;
+        this.passwordEncoder = passwordEncoder;
+        this.roleService = roleService;
     }
 
 
-    @GetMapping(value = "/users", produces = "text/plain;charset=UTF-8")
+    @GetMapping(value = "/users")
     public String getUsers(Model model) {
         List<User> userList = userService.showAllUsers();
         model.addAttribute("users", userList);
@@ -38,17 +44,25 @@ public class AdminController {
         return "add-user";
     }
 
-    @PostMapping(value = "/users-add", produces = "text/plain;charset=UTF-8")
+    @PostMapping(value = "/users-add")
     public String addUser(@RequestParam("name") String name,
-                          @RequestParam("age") int age) {
+                          @RequestParam("age") int age,
+                          @RequestParam("password") String password,
+                          @RequestParam("role") String role, Model model) {
 
-        User user = new User(name, age);
-        userService.addUser(user);
-
-        return "redirect:/admin/users";
+        if (userService.findByName(name).isEmpty()) {
+            User user = new User(name, age);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setRoles(roleService.setRoles(role));
+            userService.addUser(user);
+            return "redirect:/admin/users";
+        } else {
+            model.addAttribute("error", "Пользователь с таким именем уже существует");
+            return "add-user";
+        }
     }
 
-    @PostMapping(value = "/users/delete", produces = "text/plain;charset=UTF-8")
+    @PostMapping(value = "/users/delete")
     public String deleteUser(@RequestParam("id") long id) {
         userService.removeUser(id);
 
@@ -62,11 +76,13 @@ public class AdminController {
         return "update-user";
     }
 
-    @PostMapping(value = "/users-update", produces = "text/plain;charset=UTF-8")
+    @PostMapping(value = "/users-update")
     public String updateUser(@RequestParam("id") long id,
                              @RequestParam("name") String name,
-                             @RequestParam("age") int age) {
-        userService.updateUser(id, name, age);
+                             @RequestParam("age") int age,
+                             @RequestParam("password") String password,
+                             @RequestParam("role") String role) {
+        userService.updateUser(id, name, age, password, role);
         return "redirect:/admin/users";
     }
 

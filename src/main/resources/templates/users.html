@@ -24,6 +24,8 @@
     <tr th:each="user : ${users}">
         <td th:text="${user.name}"></td>
         <td th:text="${user.age}"></td>
+        <td th:text="${user.roles}"></td>
+        <td th:text="${user.password}"></td>
         <td>
             <form th:action="@{/admin/users/delete}" method="post">
                 <input type="hidden" name="id" th:value="${user.id}">
@@ -44,9 +46,9 @@
     <button type="button">На главную</button>
 </a>
 
-<a th:href="@{/logout}">
-    <button>Выйти из профиля</button>
-</a>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Выйти из профиля</button>
+</form>
 
 <img src="https://images.meme-arsenal.com/0b761291e4bf7e602821b465e2fb1b07.jpg" alt="ауф">
 

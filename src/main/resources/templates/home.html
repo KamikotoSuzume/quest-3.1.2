@@ -16,9 +16,9 @@
 <a th:href="@{/admin}">
     <button>Назад</button>
 </a>
-<a th:href="@{/logout}">
-    <button>Выйти из профиля</button>
-</a>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Выйти из профиля</button>
+</form>
 <h3> Пока тут только один раздел, другие мы еще не придумали :(</h3>
 
 <img src="https://avatars.mds.yandex.net/get-znatoki/1449939/2a00000179a8e5a121ac7690f400207054a5/w1200" alt="Кчау">
