@@ -14,11 +14,11 @@ public interface UserDao {
 
     void removeUser(long id);
 
-    void updateUser(long id, String name, int age, String password, Set<Role> roleSet);
+//    void updateUser(long id, String name, int age, String password, Set<Role> roleSet);
 
-    User getUser(long id);
+    User getUserWithRoleById(long id);
 
-    Optional<User> getUserByName(String name);
+    Optional<User> getUserWithRoleByName(String name);
 
     List<User> showAllUsers();
 }

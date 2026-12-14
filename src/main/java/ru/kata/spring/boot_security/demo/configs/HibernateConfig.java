@@ -20,13 +20,13 @@ import java.util.Properties;
 @PropertySource("classpath:application.properties")
 @EnableTransactionManagement
 @ComponentScan(value = "boot_security")
-public class AppConfig {
+public class HibernateConfig {
 
 
     private Environment env;
 
     @Autowired
-    public AppConfig(Environment env) {
+    public HibernateConfig(Environment env) {
         this.env = env;
     }
 

@@ -1,10 +1,10 @@
 package ru.kata.spring.boot_security.demo.service;
 
-public class UserCreationResult {
+public class UserOperationResult {
     private final boolean success;
     private final String errorMessage;
 
-    public UserCreationResult (boolean success, String errorMessage) {
+    public UserOperationResult(boolean success, String errorMessage) {
         this.success = success;
         this.errorMessage = errorMessage;
     }

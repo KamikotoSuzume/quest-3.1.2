@@ -8,32 +8,42 @@
 <body>
 <h2>Добавить пользователя</h2>
 
-<form th:action="@{/admin/users-add}" method="post">
-
+<form th:action="@{/admin/users-add}"
+      th:object="${userCreateByAdminDto}"
+      method="post">
 
     <label>Имя:</label>
-    <input type="text" name="name">
-    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+    <input type="text" th:field="*{name}">
+    <p th:if="${#fields.hasErrors('name')}"
+       th:errors="*{name}" style="color: red"></p>
 
     <br><br>
 
     <label>Возраст:</label>
-    <input type="number" name="age">
+    <input type="number" th:field="*{age}">
+    <p th:if="${#fields.hasErrors('age')}"
+       th:errors="*{age}" style="color: red"></p>
 
     <br><br>
 
-    </label>Пароль:</label>
-    <input type="password" name="password" placeholder="пароль" required>
+    <label>Пароль:</label>
+    <input type="password" th:field="*{password}" placeholder="пароль">
+    <p th:if="${#fields.hasErrors('password')}"
+       th:errors="*{password}" style="color: red"></p>
 
     <br><br>
 
     <label for="role">Роль:</label>
-    <select id="role" name="role" required>
+    <select id="role" th:field="*{role}">
         <option value="user">USER</option>
         <option value="admin">ADMIN</option>
     </select>
+    <p th:if="${#fields.hasErrors('role')}"
+       th:errors="*{role}" style="color: red"></p>
 
     <br><br>
+
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
 
     <button type="submit">Добавить</button>
 
@@ -41,12 +51,15 @@
         <button type="button">Отмена</button>
     </a>
 
-
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Выйти из профиля</button>
-    </form>
-
 </form>
-<img src="https://images.meme-arsenal.com/97ffcce5786ca466c5d75cfebceb971e.jpg" alt="списочек имеет">
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Выйти из профиля</button>
+</form>
+
+<img src="https://images.meme-arsenal.com/97ffcce5786ca466c5d75cfebceb971e.jpg"
+     alt="списочек имеет">
+
 </body>
 </html>
+```

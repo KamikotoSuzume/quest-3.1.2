@@ -3,17 +3,16 @@ package ru.kata.spring.boot_security.demo.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import ru.kata.spring.boot_security.demo.dto.UserCreateByAdminDto;
 import ru.kata.spring.boot_security.demo.models.User;
-import ru.kata.spring.boot_security.demo.service.RoleService;
+import ru.kata.spring.boot_security.demo.service.UserOperationResult;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @Controller
@@ -21,14 +20,10 @@ import java.util.List;
 public class AdminController {
 
     private final UserService userService;
-    private PasswordEncoder passwordEncoder;
-    private RoleService roleService;
 
     @Autowired
-    public AdminController(UserService userService, PasswordEncoder passwordEncoder, RoleService roleService) {
+    public AdminController(UserService userService) {
         this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
-        this.roleService = roleService;
     }
 
 
@@ -40,25 +35,31 @@ public class AdminController {
     }
 
     @GetMapping("/users/new")
-    public String createUser() {
+    public String createUser(Model model) {
+        model.addAttribute("userCreateByAdminDto", new UserCreateByAdminDto());
         return "add-user";
     }
 
     @PostMapping(value = "/users-add")
-    public String addUser(@RequestParam("name") String name,
-                          @RequestParam("age") int age,
-                          @RequestParam("password") String password,
-                          @RequestParam("role") String role, Model model) {
+    public String addUser(@Valid @ModelAttribute UserCreateByAdminDto userDto,
+                          BindingResult bindingResult,
+                          Model model) {
 
-        if (userService.findByName(name).isEmpty()) {
-            User user = new User(name, age);
-            user.setPassword(passwordEncoder.encode(password));
-            user.setRoles(roleService.setRoles(role));
-            userService.addUser(user);
-            return "redirect:/admin/users";
-        } else {
-            model.addAttribute("error", "Пользователь с таким именем уже существует");
+        if (bindingResult.hasErrors()) {
             return "add-user";
+        }
+
+        UserOperationResult result = userService.addUser(
+                userDto.getName(),
+                userDto.getAge(),
+                userDto.getPassword(),
+                userDto.getRole());
+
+        if (!result.isSuccess()) {
+            model.addAttribute("error", result.getErrorMassage());
+            return "add-user";
+        } else {
+            return "redirect:/admin/users";
         }
     }
 
@@ -81,9 +82,17 @@ public class AdminController {
                              @RequestParam("name") String name,
                              @RequestParam("age") int age,
                              @RequestParam("password") String password,
-                             @RequestParam("role") String role) {
-        userService.updateUser(id, name, age, password, role);
-        return "redirect:/admin/users";
+                             @RequestParam("role") String role,
+                             Model model) {
+        UserOperationResult result = userService.updateUser(id, name, age, password, role);
+        if (result.isSuccess()) {
+            return "redirect:/admin/users";
+        } else {
+            model.addAttribute("error", result.getErrorMassage());
+            User user = userService.getUser(id);
+            model.addAttribute("user", user);
+            return "update-user";
+        }
     }
 
     @GetMapping("/user")

@@ -26,13 +26,17 @@ public class User implements UserDetails {
     private String password;
 
     @Column(name = "roles")
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "roles_of_user",
             joinColumns = {@JoinColumn(name = "user_id")},
             inverseJoinColumns = {@JoinColumn(name = "role_id")})
     private Set<Role> roles;
 
     public User() {
+    }
+
+    public User (String name) {
+        this.name = name;
     }
 
     public User(String name, int age) {

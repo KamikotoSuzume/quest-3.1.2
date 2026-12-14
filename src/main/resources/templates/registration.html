@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Регистрация</title>
@@ -8,31 +8,32 @@
 
 <h2>Регистрация пользователя</h2>
 
-<form th:action="@{/registration}" method="post">
+<form th:action="@{/registration}"
+      th:object="${userRegistrationDto}"
+      method="post">
 
     <label for="name">Логин:</label>
-    <input type="text" id="name" name="name" required>
-    <p th:if="${error}" th:text="${error}" style="color: red"></p>
+    <input type="text" id="name" th:field="*{name}">
+    <p th:if="${#fields.hasErrors('name')}"
+       th:errors="*{name}" style="color: red"></p>
 
     <br><br>
 
     <label for="password">Пароль:</label>
-    <input type="password" id="password" name="password" required>
+    <input type="password" id="password" th:field="*{password}">
+    <p th:if="${#fields.hasErrors('password')}"
+       th:errors="*{password}" style="color: red"></p>
 
     <br><br>
 
     <label for="age">Возраст:</label>
-    <input type="number" id="age" name="age" required>
+    <input type="number" id="age" th:field="*{age}">
+    <p th:if="${#fields.hasErrors('age')}"
+       th:errors="*{age}" style="color: red"></p>
 
     <br><br>
 
-    <label for="role">Роль:</label>
-    <select id="role" name="role" required>
-        <option value="user">USER</option>
-        <option value="admin">ADMIN</option>
-    </select>
-
-    <br><br>
+    <p th:if="${error}" th:text="${error}" style="color: red"></p>
 
     <button type="submit">Зарегистрироваться</button>
 

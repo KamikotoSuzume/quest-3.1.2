@@ -2,6 +2,7 @@ package ru.kata.spring.boot_security.demo.service;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.kata.spring.boot_security.demo.dao.UserDao;
@@ -13,21 +14,43 @@ import java.util.*;
 public class UserServiceImpl implements UserService {
 
     private UserDao userDao;
+    private PasswordEncoder passwordEncoder;
     private RoleService roleService;
 
     @Autowired
-    public UserServiceImpl(UserDao userDao, RoleService roleService) {
+    public UserServiceImpl(UserDao userDao, PasswordEncoder passwordEncoder, RoleService roleService) {
         this.userDao = userDao;
-        ;
+        this.passwordEncoder = passwordEncoder;
         this.roleService = roleService;
     }
 
 
     @Override
     @Transactional
-    public void addUser(User user) {
-        userDao.addUser(user);
+    public UserOperationResult addUser(String name, int age, String password, String role) {
+        if (findByName(name).isEmpty()) {
+            User user = new User(name, age);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setRoles(roleService.setRoles(role));
+            userDao.addUser(user);
+            return new UserOperationResult(true, null);
+        } else {
+            return new UserOperationResult(false, "Пользователь с этим именем уже существует");
+        }
+    }
 
+    @Override
+    @Transactional
+    public UserOperationResult registUser(String name, int age, String password) {
+        if (findByName(name).isEmpty()) {
+            User user = new User(name, age);
+            user.setPassword(passwordEncoder.encode(password));
+            user.setRoles(roleService.setRoles("User"));
+            userDao.addUser(user);
+            return new UserOperationResult(true, null);
+        } else {
+            return new UserOperationResult(false, "Пользователь с этим именем уже существует");
+        }
     }
 
     @Override
@@ -39,9 +62,23 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUser(long id, String name, int age, String password, String role) {
-        userDao.updateUser(id, name, age, password, roleService.setRoles(role));
-
+    public UserOperationResult updateUser(long id, String name, int age, String password, String role) {
+        if (findByName(name).isEmpty()) {
+            User user = userDao.getUserWithRoleById(id);
+            user.setName(name);
+            user.setAge(age);
+            if (password != null && !password.isBlank()) {
+                user.setPassword(passwordEncoder.encode(password));
+            }
+            if (role != null && role.equalsIgnoreCase("admin") || role.equalsIgnoreCase("user")) {
+                user.setRoles(roleService.setRoles(role));
+            } else {
+                return new UserOperationResult(false, "Роль не указана или выбранная роль не существует");
+            }
+            return new UserOperationResult(true, null);
+        } else {
+            return new UserOperationResult(false, "Пользователь с таким именем уже существует");
+        }
     }
 
     @Override
@@ -52,12 +89,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findByName(String name) {
-        return userDao.getUserByName(name);
+        return userDao.getUserWithRoleByName(name);
     }
 
     @Override
     @Transactional(readOnly = true)
     public User getUser(long id) {
-        return userDao.getUser(id);
+        return userDao.getUserWithRoleById(id);
     }
 }

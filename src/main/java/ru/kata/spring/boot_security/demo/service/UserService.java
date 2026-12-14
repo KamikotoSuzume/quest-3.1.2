@@ -7,11 +7,13 @@ import java.util.Optional;
 
 public interface UserService {
 
-    void addUser(User user);
+    UserOperationResult addUser(String name, int age, String password, String role);
+
+    UserOperationResult registUser(String name, int age, String password);
 
     void removeUser(long id);
 
-    void updateUser(long id, String name, int age, String password, String role);
+    UserOperationResult updateUser(long id, String name, int age, String password, String role);
 
     User getUser(long id);
 

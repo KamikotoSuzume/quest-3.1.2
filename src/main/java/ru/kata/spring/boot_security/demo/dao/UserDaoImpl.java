@@ -1,18 +1,12 @@
 package ru.kata.spring.boot_security.demo.dao;
 
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Repository;
-import ru.kata.spring.boot_security.demo.models.Role;
 import ru.kata.spring.boot_security.demo.models.User;
-import ru.kata.spring.boot_security.demo.service.RoleService;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Repository
 public class UserDaoImpl implements UserDao {
@@ -20,12 +14,7 @@ public class UserDaoImpl implements UserDao {
     @PersistenceContext
     private EntityManager entityManager;
 
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    UserDaoImpl(PasswordEncoder passwordEncoder, RoleService roleService) {
-        this.passwordEncoder = passwordEncoder;
-    }
+    public UserDaoImpl(){}
 
 
     @Override
@@ -41,19 +30,6 @@ public class UserDaoImpl implements UserDao {
 
 
     @Override
-    public void updateUser(long id, String name, int age, String password, Set<Role> roleSet) {
-        Optional.ofNullable(entityManager.find(User.class, id)).
-                ifPresent(user -> {
-                    user.setName(name);
-                    user.setAge(age);
-                    if (password != null && !password.isBlank()) {
-                        user.setPassword(passwordEncoder.encode(password));
-                    };
-                    user.setRoles(roleSet);
-                });
-    }
-
-    @Override
     public List<User> showAllUsers() {
         return entityManager.createQuery("SELECT u FROM User u", User.class)
                 .getResultList();
@@ -61,13 +37,14 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public User getUser(long id) {
-        return entityManager.find(User.class, id);
+    public User getUserWithRoleById(long id) {
+        return entityManager.createQuery("SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.id = :id", User.class)
+                .setParameter("id", id).getSingleResult();
     }
 
     @Override
-    public Optional<User> getUserByName(String name) {
-        return entityManager.createQuery("SELECT u FROM User u WHERE u.name = :name", User.class)
+    public Optional<User> getUserWithRoleByName(String name) {
+        return entityManager.createQuery("SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.name = :name", User.class)
                 .setParameter("name", name).getResultList().stream().findFirst();
     }
 }
