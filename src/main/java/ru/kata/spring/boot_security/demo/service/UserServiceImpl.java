@@ -63,22 +63,27 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserOperationResult updateUser(long id, String name, int age, String password, String role) {
-        if (findByName(name).isEmpty()) {
-            User user = userDao.getUserWithRoleById(id);
-            user.setName(name);
-            user.setAge(age);
-            if (password != null && !password.isBlank()) {
-                user.setPassword(passwordEncoder.encode(password));
-            }
-            if (role != null && role.equalsIgnoreCase("admin") || role.equalsIgnoreCase("user")) {
-                user.setRoles(roleService.setRoles(role));
-            } else {
-                return new UserOperationResult(false, "Роль не указана или выбранная роль не существует");
-            }
-            return new UserOperationResult(true, null);
-        } else {
+        //находим редактируемого юзера по id
+        User user = userDao.getUserWithRoleById(id);
+        //проверяем наличие юзера с указанным именем
+        Optional<User> existingUser = findByName(name);
+        //если юзер с указанным именем существует и его id не соответствует id редактируемому юзеру,
+        // то это другой пользователь, а значит имя занято
+        if (existingUser.isPresent() && existingUser.get().getId() != id) {
             return new UserOperationResult(false, "Пользователь с таким именем уже существует");
         }
+        if (role == null || (!role.equalsIgnoreCase("admin") && !role.equalsIgnoreCase("user"))) {
+            return new UserOperationResult(false, "Роль не указана или выбранная роль не существует");
+        }
+        user.setName(name);
+        user.setAge(age);
+        if (password != null && !password.isBlank()) {
+            user.setPassword(passwordEncoder.encode(password));
+        }
+        user.setRoles(roleService.setRoles(role));
+
+        return new UserOperationResult(true, null);
+
     }
 
     @Override
